@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GREEN-API Тестовое Задание</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #31a820 0%, #228e15 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .left-panel {
+            flex: 1;
+            padding: 30px;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+        }
+
+        .right-panel {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="url"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #31a820;
+            box-shadow: 0 0 0 3px rgba(49, 168, 32, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px 16px;
+            background: #31a820;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            text-transform: capitalize;
+        }
+
+        button:hover {
+            background: #228e15;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .response-label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        #responseArea {
+            flex: 1;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            background: #f9f9f9;
+            resize: none;
+            overflow: auto;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .row > * {
+            flex: 1;
+        }
+
+        .error {
+            color: #d32f2f;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .loading {
+            color: #666;
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+
+            .left-panel,
+            .right-panel {
+                border: none;
+                flex: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>GREEN-API Тестовое Задание</h1>
+            <p>Специалист технической поддержки 2 линии</p>
+        </header>
+
+        <div class="content">
+            <div class="left-panel">
+                <!-- Connection Parameters -->
+                <div class="section">
+                    <div class="section-title">Параметры подключения</div>
+                    <input type="text" id="idInstance" placeholder="idInstance">
+                    <input type="text" id="apiTokenInstance" placeholder="ApiTokenInstance">
+                </div>
+
+                <!-- Get Settings Section -->
+                <div class="section">
+                    <div class="section-title">Получить настройки</div>
+                    <button onclick="callGetSettings()">getSettings</button>
+                </div>
+
+                <!-- Get State Section -->
+                <div class="section">
+                    <div class="section-title">Получить состояние</div>
+                    <button onclick="callGetStateInstance()">getStateInstance</button>
+                </div>
+
+                <!-- Send Message Section -->
+                <div class="section">
+                    <div class="section-title">Отправить сообщение</div>
+                    <input type="text" id="messagePhone" placeholder="Номер телефона (например: 79876543210)">
+                    <textarea id="messageText" placeholder="Сообщение"></textarea>
+                    <button onclick="callSendMessage()">sendMessage</button>
+                </div>
+
+                <!-- Send File Section -->
+                <div class="section">
+                    <div class="section-title">Отправить файл по ссылке</div>
+                    <input type="text" id="filePhone" placeholder="Номер телефона (например: 79876543210)">
+                    <input type="url" id="fileUrl" placeholder="URL файла">
+                    <input type="text" id="fileName" placeholder="Имя файла (например: photo.jpg)">
+                    <button onclick="callSendFileByUrl()">sendFileByUrl</button>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="response-label">Ответ:</div>
+                <textarea id="responseArea" readonly placeholder="Результаты API запросов будут отображаться здесь..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://api.green-api.com';
+
+        function getCredentials() {
+            const idInstance = document.getElementById('idInstance').value.trim();
+            const apiTokenInstance = document.getElementById('apiTokenInstance').value.trim();
+
+            if (!idInstance || !apiTokenInstance) {
+                showResponse('Ошибка: Заполните оба поля - idInstance и ApiTokenInstance', true);
+                return null;
+            }
+
+            return { idInstance, apiTokenInstance };
+        }
+
+        function showResponse(data, isError = false) {
+            const area = document.getElementById('responseArea');
+            if (isError) {
+                area.value = data;
+            } else {
+                area.value = JSON.stringify(data, null, 2);
+            }
+        }
+
+        async function callGetSettings() {
+            const creds = getCredentials();
+            if (!creds) return;
+
+            const { idInstance, apiTokenInstance } = creds;
+            const url = `${API_BASE}/waInstance${idInstance}/getSettings/${apiTokenInstance}`;
+
+            try {
+                showResponse('Загрузка...');
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showResponse(`Ошибка ${response.status}: ${JSON.stringify(data)}`, true);
+                } else {
+                    showResponse(data);
+                }
+            } catch (error) {
+                showResponse(`Ошибка запроса: ${error.message}`, true);
+            }
+        }
+
+        async function callGetStateInstance() {
+            const creds = getCredentials();
+            if (!creds) return;
+
+            const { idInstance, apiTokenInstance } = creds;
+            const url = `${API_BASE}/waInstance${idInstance}/getStateInstance/${apiTokenInstance}`;
+
+            try {
+                showResponse('Загрузка...');
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showResponse(`Ошибка ${response.status}: ${JSON.stringify(data)}`, true);
+                } else {
+                    showResponse(data);
+                }
+            } catch (error) {
+                showResponse(`Ошибка запроса: ${error.message}`, true);
+            }
+        }
+
+        async function callSendMessage() {
+            const creds = getCredentials();
+            if (!creds) return;
+
+            const phone = document.getElementById('messagePhone').value.trim();
+            const message = document.getElementById('messageText').value.trim();
+
+            if (!phone || !message) {
+                showResponse('Ошибка: Заполните номер телефона и сообщение', true);
+                return;
+            }
+
+            const { idInstance, apiTokenInstance } = creds;
+            const url = `${API_BASE}/waInstance${idInstance}/sendMessage/${apiTokenInstance}`;
+
+            const payload = {
+                chatId: `${phone}@c.us`,
+                message: message
+            };
+
+            try {
+                showResponse('Отправка...');
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showResponse(`Ошибка ${response.status}: ${JSON.stringify(data)}`, true);
+                } else {
+                    showResponse(data);
+                }
+            } catch (error) {
+                showResponse(`Ошибка запроса: ${error.message}`, true);
+            }
+        }
+
+        async function callSendFileByUrl() {
+            const creds = getCredentials();
+            if (!creds) return;
+
+            const phone = document.getElementById('filePhone').value.trim();
+            const fileUrl = document.getElementById('fileUrl').value.trim();
+            const fileName = document.getElementById('fileName').value.trim();
+
+            if (!phone || !fileUrl || !fileName) {
+                showResponse('Ошибка: Заполните номер телефона, URL файла и имя файла', true);
+                return;
+            }
+
+            const { idInstance, apiTokenInstance } = creds;
+            const url = `${API_BASE}/waInstance${idInstance}/sendFileByUrl/${apiTokenInstance}`;
+
+            const payload = {
+                chatId: `${phone}@c.us`,
+                urlFile: fileUrl,
+                fileName: fileName
+            };
+
+            try {
+                showResponse('Отправка...');
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showResponse(`Ошибка ${response.status}: ${JSON.stringify(data)}`, true);
+                } else {
+                    showResponse(data);
+                }
+            } catch (error) {
+                showResponse(`Ошибка запроса: ${error.message}`, true);
+            }
+        }
+    </script>
+</body>
+</html>
